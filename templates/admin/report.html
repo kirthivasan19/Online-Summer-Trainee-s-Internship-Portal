@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Internship Report</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="background:#fff;">
+
+<nav class="navbar navbar-dark">
+  <span class="navbar-brand">📊 Internship Report</span>
+  <div class="d-flex gap-2">
+    {% if from_date and to_date %}
+      <a href="/admin/report/export?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-success btn-sm">⬇️ Export to Excel</a>
+    {% endif %}
+    <a href="/admin/dashboard" class="btn btn-light btn-sm">← Back to Dashboard</a>
+  </div>
+</nav>
+
+<div class="container-fluid mt-4 mb-5">
+  
+  <div class="card p-3 mb-4 shadow-sm" style="max-width: 700px; border-radius: 8px;">
+    <h5 class="mb-3">Select Date Criteria</h5>
+    <form method="GET" action="/admin/report">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label font-monospace" style="font-size:0.85rem;">From Date</label>
+          <input type="date" name="from_date" class="form-control form-control-sm" value="{{ from_date }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label font-monospace" style="font-size:0.85rem;">To Date</label>
+          <input type="date" name="to_date" class="form-control form-control-sm" value="{{ to_date }}" required>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-primary flex-fill">Apply Filter</button>
+          <a href="/admin/report" class="btn btn-sm btn-outline-secondary flex-fill text-center">Clear</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {% if from_date and to_date %}
+    <div class="table-responsive mt-3 shadow-sm" style="border-radius: 4px; overflow: hidden;">
+      <table class="table table-bordered table-sm mb-0" style="background:#fff; font-size:0.85rem;">
+        <thead class="table-dark">
+          <tr>
+            <th>Name</th>
+            <th>Degree</th>
+            <th>College</th>
+            <th>Reference (Name &amp; EC No.)</th>
+            <th>Internal Guide Name</th>
+            <th>Internal Guide (EC No.)</th>
+            <th>Department</th>
+            <th>Location</th>
+            <th>From Date</th>
+            <th>To Date</th>
+            <th>Joining Issued</th>
+            <th>Completion Issued</th>
+            <th>Status of Request</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if rows %}
+            {% for r in rows %}
+            <tr>
+              <td>{{ r.name }}</td>
+              <td>{{ r.course }}</td>
+              <td>{{ r.college }}</td>
+              <td>{{ r.referrer_name or '-' }} {% if r.referrer_emp_code %}({{ r.referrer_emp_code }}){% endif %}</td>
+              <td>{{ r.guide_name or '-' }}</td>
+              <td>{{ r.guide_allotted or '-' }}</td>
+              <td>{{ r.desired_function }}</td>
+              <td>{{ r.location_allotted or '-' }}</td>
+              <td>{{ r.actual_start_date.strftime('%d-%m-%Y') if r.actual_start_date else '-' }}</td>
+              <td>{{ r.actual_end_date.strftime('%d-%m-%Y') if r.actual_end_date else '-' }}</td>
+              <td>{{ 'Yes' if r.offer_serial else 'No' }}</td>
+              <td>{{ 'Yes' if r.completion_serial else 'No' }}</td>
+              <td>{{ r.status | upper }}</td>
+              <td>{{ r.return_remark or '-' }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="14" class="text-center p-3 text-muted">No internship records found matching this date span.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-light border p-4 text-center text-muted" style="border-style: dashed !important;">
+      💡 Please specify a valid date criteria range above and click <strong>Apply</strong> to generate the rows.
+    </div>
+  {% endif %}
+
+</div>
+</body>
+</html>

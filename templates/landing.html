@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internship Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* Falling back on matching premium dark/gold variables if style.css isn't present */
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #dec270;
+      --dark-card: #222222;
+      --text-muted: #a0a0a0;
+    }
+
+    .landing-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+    }
+    .landing-card {
+      width: 480px;
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      box-shadow: 0 0 40px rgba(201, 168, 76, 0.2);
+      overflow: hidden;
+    }
+    .landing-header {
+      background: linear-gradient(135deg, #111 0%, #222 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 35px;
+      text-align: center;
+    }
+    .landing-header h2 {
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+    .landing-header p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .landing-body {
+      background-color: var(--dark-card);
+      padding: 40px 35px;
+    }
+    .role-btn {
+      display: block;
+      width: 100%;
+      padding: 18px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .role-btn-admin {
+      background-color: var(--gold);
+      color: #000;
+      border: none;
+    }
+    .role-btn-admin:hover {
+      background-color: var(--gold-light);
+      color: #000;
+    }
+    .role-btn-student {
+      background-color: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+    .role-btn-student:hover {
+      background-color: var(--gold);
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+<div class="landing-wrapper">
+  <div class="landing-card">
+    <div class="landing-header">
+        <h2 style="margin-bottom: 8px;">🏢 Online Summer Trainee's Internship Portal</h2>
+        <p style="margin: 0;">Select your login type to continue</p>
+    </div>
+    <div class="landing-body">
+      <a href="/admin/login" class="role-btn role-btn-admin">⚙️ Admin Login</a>
+      <a href="/reference/login" class="role-btn role-btn-student">🤝 Reference Login</a>
+  </div>
+</div>
+</body>
+</html>

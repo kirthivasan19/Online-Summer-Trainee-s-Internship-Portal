@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>L&D Admin Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+  .sidebar {
+    width: 220px;
+    min-height: calc(100vh - 56px);
+    background-color: #1a1a1a;
+    border-right: 1px solid #333;
+    padding-top: 20px;
+    transition: margin-left 0.25s ease;
+  }
+  .sidebar.collapsed {
+    margin-left: -220px;
+  }
+  .sidebar a {
+    display: block;
+    padding: 12px 20px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 0.95rem;
+    border-left: 3px solid transparent;
+  }
+  .sidebar a:hover {
+    background-color: #262626;
+    color: var(--gold);
+  }
+  .sidebar a.active {
+    background-color: #262626;
+    color: var(--gold);
+    border-left: 3px solid var(--gold);
+    font-weight: 600;
+  }
+  .layout-wrap {
+    display: flex;
+  }
+  .main-content {
+    flex: 1;
+    padding: 0 20px;
+    min-width: 0;
+  }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-dark d-flex align-items-center px-4" style="gap: 16px;">
+  <button id="sidebarToggle" class="btn btn-sm" style="background:transparent; border:none; color:var(--gold); font-size:1.4rem; padding:0 8px;">☰</button>
+  <span class="navbar-brand mb-0 flex-grow-1">⚙️ L&D Admin Dashboard</span>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge" style="background-color:#333; color:var(--gold); padding:8px 14px;">{{ session['username'] }}</span>
+    <a href="/logout" class="btn btn-light btn-sm">Logout</a>
+  </div>
+</nav>
+
+<div class="layout-wrap">
+
+  <div class="sidebar">
+    <a href="/admin/new_application" class="{{ 'active' if request.path == '/admin/new_application' else '' }}">🆕 New Application</a>
+    <a href="/admin/dashboard?view=admin" class="{{ 'active' if view == 'admin' or view is none else '' }}">⚙️ Admin Dashboard</a>
+    <a href="{{ url_for('admin_report') }}">📊 Report</a>
+  </div>
+
+  <div class="main-content mt-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{cat}}">{{msg}}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- Stats Row -->
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card text-center p-3" style="background-color:#1a1a1a; border:1px solid #333;">
+          <h6 style="color:var(--gold)">Total Applications</h6>
+          <h3 style="color:var(--text-light)">{{ all_applications|length }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-center p-3" style="background-color:#1a1a1a; border:1px solid #333;">
+          <h6 style="color:var(--gold)">Pending</h6>
+          <h3 style="color:#aaa">{{ all_applications|selectattr('status','equalto','pending')|list|length }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-center p-3" style="background-color:#1a1a1a; border:1px solid #333;">
+          <h6 style="color:var(--gold)">Accepted</h6>
+          <h3 style="color:#28a745">{{ all_applications|selectattr('status','equalto','accepted')|list|length }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-center p-3" style="background-color:#1a1a1a; border:1px solid #333;">
+          <h6 style="color:var(--gold)">Rejected</h6>
+          <h3 style="color:#dc3545">{{ all_applications|selectattr('status','equalto','rejected')|list|length }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background-color:#1a1a1a; border:1px solid #333;">
+      <div class="card-header" style="border-bottom:1px solid #333;">
+        <h5 class="mb-0" style="color:white;">📋 All Internship Applications</h5>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0 table-dark">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>College</th>
+              <th>Course</th>
+              <th>Referred By</th>
+              <th>Desired Function</th>
+              <th>Applied On</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ app.name or '-' }}</td>
+              <td>{{ app.college or '-' }}</td>
+              <td>{{ app.course or '-' }}</td>
+              <td>{{ app.referrer_name or '-' }}</td>
+              <td>{{ app.desired_function or '-' }}</td>
+              <td>{{ app.created_at.strftime('%d-%m-%Y') if app.created_at else '-' }}</td>
+              <td>
+                <span class="badge
+                  {% if app.status == 'accepted' %}bg-success
+                  {% elif app.status == 'rejected' %}bg-danger
+                  {% elif app.status == 'returned' %}bg-warning text-dark
+                  {% else %}bg-secondary{% endif %}">
+                  {{ app.status | upper }}
+                </span>
+              </td>
+              <td>
+                <div class="d-flex gap-1 flex-wrap">
+                  <a href="/admin/view/{{ app.id }}" class="btn btn-sm btn-primary">View</a>
+                  {% if app.status == 'accepted' %}
+                    <a href="/admin/download_letter/{{ app.id }}" class="btn btn-sm btn-success">📄 Generate Intern Letter</a>
+                    {% if app.actual_end_date and now.date() >= app.actual_end_date %}
+                      <button type="button" class="btn btn-sm btn-info"
+                        onclick="openCompletionModal({{ app.id }})">🎓 Generate Completion Letter</button>
+                    {% elif app.actual_end_date %}
+                      <button class="btn btn-sm btn-secondary" disabled>🎓 After {{ app.actual_end_date.strftime('%d-%m-%Y') }}</button>
+                    {% else %}
+                      <button class="btn btn-sm btn-secondary" disabled>🎓 No end date set</button>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="9" class="text-center py-4" style="color:#aaa">No applications yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- COMPLETION LETTER MODAL -->
+<div class="modal fade" id="completionModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background-color:#1a1a1a; border:1px solid #c9a84c; color:#eee;">
+      <div class="modal-header" style="border-bottom:1px solid #444;">
+        <h5 class="modal-title" style="color:#17a2b8;">🎓 Generate Completion Letter</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter:invert(1);"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label fw-bold">Project Title</label>
+        <input type="text" id="projectTitleInput" class="form-control"
+          placeholder="Enter the student's project title...">
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #444;">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-info" onclick="generateCompletionLetter()">Generate Letter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let currentReqId = null;
+
+  function openCompletionModal(reqId) {
+    currentReqId = reqId;
+    document.getElementById('projectTitleInput').value = '';
+    new bootstrap.Modal(document.getElementById('completionModal')).show();
+  }
+
+  function generateCompletionLetter() {
+    const projectTitle = document.getElementById('projectTitleInput').value.trim();
+    if (!projectTitle) { alert('Please enter the project title.'); return; }
+    window.location.href = `/admin/completion_letter/${currentReqId}?project=${encodeURIComponent(projectTitle)}`;
+  }
+
+  document.getElementById('sidebarToggle').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('collapsed');
+  });
+</script>
+</body>
+</html>

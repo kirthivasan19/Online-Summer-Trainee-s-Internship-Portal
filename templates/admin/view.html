@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Review Application</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .section-title { margin-top: 25px; margin-bottom: 15px; }
+    .section-title:first-of-type { margin-top: 0; }
+    .card { margin-bottom: 24px !important; }
+    .doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 10px; }
+    .doc-card { background-color: #262626; border: 1px solid #3a3a3a; border-radius: 10px; overflow: hidden; transition: 0.2s; text-decoration: none; display: block; }
+    .doc-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(201, 168, 76, 0.15); }
+    .doc-thumb { width: 100%; height: 120px; object-fit: cover; cursor: pointer; display: block; border-bottom: 1px solid #3a3a3a; }
+    .doc-pdf-icon { width: 100%; height: 120px; display: flex; align-items: center; justify-content: center; background-color: #1f1f1f; color: var(--gold); font-size: 2rem; border-bottom: 1px solid #3a3a3a; }
+    .doc-footer { padding: 8px 10px; text-align: center; font-size: 0.8rem; font-weight: 500; color: var(--text-light); background-color: #2a2a2a; }
+    .doc-card.empty { opacity: 0.4; cursor: default; }
+    .doc-card.empty:hover { border-color: #3a3a3a; transform: none; box-shadow: none; }
+    .accepted-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .guide-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; font-size: 0.9rem; }
+    .guide-detail-item { display: flex; flex-direction: column; gap: 2px; }
+    .guide-detail-label { color: var(--gold); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .guide-detail-value { color: var(--text-light); }
+    .action-btn-row .btn { font-size: 1.05rem; font-weight: 700; padding: 14px 0; border-radius: 10px; }
+    .btn-accept-big { background-color: #1e7e34; border: none; color: #fff; }
+    .btn-accept-big:hover { background-color: #28a745; }
+    .btn-return-big { background-color: #e0a800; border: none; color: #000; }
+    .btn-return-big:hover { background-color: #ffc107; }
+    .btn-reject-big { background-color: #bd2130; border: none; color: #fff; }
+    .btn-reject-big:hover { background-color: #dc3545; }
+    .modal-content { background-color: var(--dark-card); border: 1px solid var(--gold); color: var(--text-light); }
+    .modal-header { border-bottom: 1px solid #444; }
+    .modal-footer { border-top: 1px solid #444; }
+    .btn-close { filter: invert(1); }
+    .search-result-item { cursor: pointer; padding: 8px 10px; border-bottom: 1px solid #3a3a3a; font-size: 0.85rem; }
+    .search-result-item:hover { background-color: #2a2a2a; }
+    .search-results-list { border: 1px solid #3a3a3a; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-dark">
+  <span class="navbar-brand">⚙️ Review Application</span>
+  <a href="/admin/dashboard" class="btn btn-light btn-sm">← Back to Dashboard</a>
+</nav>
+
+<div class="container mt-4 mb-5" style="padding-bottom: 30px;">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{cat}}">{{msg}}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- ═══════════ BOX 1: ALL DETAILS + DOCUMENTS ═══════════ -->
+  <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>📋 Application Details — {{ application.name }}</span>
+      <span class="badge fs-6
+        {% if application.status == 'accepted' %}bg-success
+        {% elif application.status == 'rejected' %}bg-danger
+        {% elif application.status == 'returned' %}bg-warning text-dark
+        {% else %}bg-secondary{% endif %}">
+        {{ application.status | upper }}
+      </span>
+    </div>
+    <div class="card-body">
+
+      <h6 class="section-title" style="margin-top:0;">🤝 Referred By</h6>
+      <div class="row mb-3">
+        <div class="col-md-4"><p><span style="color:var(--gold)">Name:</span> {{ application.referrer_name }}</p></div>
+        <div class="col-md-4"><p><span style="color:var(--gold)">Designation:</span> {{ application.referrer_designation }}</p></div>
+        <div class="col-md-4"><p><span style="color:var(--gold)">PA:</span> {{ application.referrer_pa }}</p></div>
+      </div>
+
+      <h6 class="section-title">👤 Personal Details</h6>
+      <div class="row mb-3">
+        <div class="col-md-4"><p><span style="color:var(--gold)">Name:</span> {{ application.name }}</p></div>
+        <div class="col-md-4"><p><span style="color:var(--gold)">Phone:</span> {{ application.phone }}</p></div>
+        <div class="col-md-4"><p><span style="color:var(--gold)">Email:</span> {{ application.email_id }}</p></div>
+        <div class="col-md-12"><p><span style="color:var(--gold)">Address:</span> {{ application.address }}</p></div>
+      </div>
+
+      <h6 class="section-title">🎓 Academic Details</h6>
+      <div class="row mb-3">
+        <div class="col-md-4"><p><span style="color:var(--gold)">College:</span> {{ application.college }}</p></div>
+        <div class="col-md-4"><p><span style="color:var(--gold)">Course:</span> {{ application.course }}</p></div>
+        <div class="col-md-4"><p><span style="color:var(--gold)">Year:</span> {{ application.year }}</p></div>
+      </div>
+
+      <h6 class="section-title">🏢 Internship Preferences</h6>
+      <div class="row mb-3">
+        <div class="col-md-6"><p><span style="color:var(--gold)">Desired Function:</span> {{ application.desired_function }}</p></div>
+        <div class="col-md-6"><p><span style="color:var(--gold)">Desired Location:</span> {{ application.desired_location }}</p></div>
+        <div class="col-md-6"><p><span style="color:var(--gold)">Guide Emp Code:</span> {{ application.emp_code or '-' }}</p></div>
+        <div class="col-md-6"><p><span style="color:var(--gold)">Preferred Start Date:</span> {{ application.preferred_start_date.strftime('%d-%m-%Y') if application.preferred_start_date else '-' }}</p></div>
+        <div class="col-md-6"><p><span style="color:var(--gold)">Preferred End Date:</span> {{ application.preferred_end_date.strftime('%d-%m-%Y') if application.preferred_end_date else '-' }}</p></div>
+      </div>
+
+      <h6 class="section-title">📄 Uploaded Documents</h6>
+      <div class="doc-grid">
+        {% set doc_list = [
+          ('Aadhar Card', docs.aadhar_path if docs else ''),
+          ('Passport Photo', docs.photo_path if docs else ''),
+          ('College Letter', docs.college_letter_path if docs else ''),
+          ('Resume', docs.resume_path if docs else ''),
+          ('Proof of Completion', docs.proof_of_completion_path if docs else ''),
+          ('Proof of Eligibility', docs.eligibility_proof_path if docs else '')
+        ] %}
+        {% for label, filepath in doc_list %}
+          {% if filepath %}
+            <a href="/uploads/{{ filepath }}" target="_blank" class="doc-card">
+              {% if filepath.lower().endswith('.pdf') %}
+                <div class="doc-pdf-icon">📄</div>
+              {% else %}
+                <img src="/uploads/{{ filepath }}" class="doc-thumb">
+              {% endif %}
+              <div class="doc-footer">{{ label }}</div>
+            </a>
+          {% else %}
+            <div class="doc-card empty">
+              <div class="doc-pdf-icon">—</div>
+              <div class="doc-footer">{{ label }} (Missing)</div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════ BOX 2: ACCEPTED / REJECTED / RETURNED / ALLOTMENT FORM ═══════════ -->
+  {% if application.status == 'accepted' %}
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="accepted-strip">
+        <div class="d-flex align-items-center" style="gap: 8px;">
+          <span style="color:#28a745; font-weight:600; font-size:0.95rem;">✅ Accepted</span>
+        </div>
+        <div class="d-flex flex-wrap" style="gap: 24px; font-size:0.9rem;">
+          <span><span style="color:var(--gold)">Location:</span> {{ application.location_allotted }}</span>
+          <span><span style="color:var(--gold)">Start:</span> {{ application.actual_start_date.strftime('%d-%m-%Y') if application.actual_start_date else '' }}</span>
+          <span><span style="color:var(--gold)">End:</span> {{ application.actual_end_date.strftime('%d-%m-%Y') if application.actual_end_date else '' }}</span>
+        </div>
+        <div class="d-flex flex-wrap" style="gap: 8px;">
+          <a href="/admin/reallot/{{ application.id }}" class="btn btn-outline-warning btn-sm">✏️ Edit Allotment</a>
+        </div>
+      </div>
+
+      <hr style="border-color:#333; margin: 14px 0;">
+
+      <h6 style="color:var(--gold); font-size:0.9rem; margin-bottom: 12px;">👨‍🏫 Allotted Guide Details</h6>
+      {% if accepted_guide_info %}
+      <div class="guide-detail-grid">
+        <div class="guide-detail-item"><span class="guide-detail-label">Name</span><span class="guide-detail-value">{{ accepted_guide_info.emp_name }}</span></div>
+        <div class="guide-detail-item"><span class="guide-detail-label">Designation</span><span class="guide-detail-value">{{ accepted_guide_info.designation }}</span></div>
+        <div class="guide-detail-item"><span class="guide-detail-label">Department</span><span class="guide-detail-value">{{ accepted_guide_info.func_area }}</span></div>
+        <div class="guide-detail-item"><span class="guide-detail-label">Emp Code</span><span class="guide-detail-value">{{ accepted_guide_info.emp_code }}</span></div>
+        <div class="guide-detail-item"><span class="guide-detail-label">Email</span><span class="guide-detail-value">{{ accepted_guide_info.email_id }}</span></div>
+        <div class="guide-detail-item"><span class="guide-detail-label">Phone</span><span class="guide-detail-value">{{ accepted_guide_info.mobile_no }}</span></div>
+        <div class="guide-detail-item"><span class="guide-detail-label">Guide Location</span><span class="guide-detail-value">{{ accepted_guide_info.loc_name }}</span></div>
+      </div>
+      {% else %}
+      <p style="color:var(--text-muted); font-size:0.85rem;">Guide details not found for code: {{ application.guide_allotted }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% elif application.status == 'rejected' %}
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <span style="color:#dc3545; font-weight:600; font-size:0.95rem;">❌ Application Rejected</span>
+      {% if application.return_remark %}
+      <div class="alert alert-danger mt-3 mb-0"><strong>Reason:</strong> {{ application.return_remark }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% elif application.status == 'returned' %}
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <span style="color:#ffc107; font-weight:600; font-size:0.95rem;">🔄 Application Returned to Referrer</span>
+      {% if application.return_remark %}
+      <div class="alert alert-warning mt-3 mb-0"><strong>Remark sent to referrer:</strong> {{ application.return_remark }}</div>
+      {% endif %}
+      <p class="mt-3 mb-0" style="color:var(--text-muted); font-size:0.85rem;">Waiting for the referrer to edit and resubmit the application.</p>
+    </div>
+  </div>
+
+  {% else %}
+
+  <div class="card mb-3">
+    <div class="card-header">📍 Internship Allotment</div>
+    <div class="card-body">
+      <form method="POST" id="mainForm">
+        <input type="hidden" name="action" id="actionField" value="">
+        <input type="hidden" name="remark" id="remarkField" value="">
+
+        <div class="row">
+          <!-- PLANT SEARCH -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Plant Search</label>
+            <div class="input-group">
+              <select id="plantFilterType" class="form-select" style="max-width:170px;">
+                <option value="code">Plant Code</option>
+                <option value="name">Plant Name</option>
+                <option value="location">Plant Region</option>
+              </select>
+              <input type="text" id="plant_search_input" class="form-control"
+                placeholder="Search plant..."
+                oninput="searchPlant(this.value)">
+            </div>
+            <input type="hidden" name="location" id="location">
+            <div id="plantResults" class="mt-2"></div>
+          </div>
+
+          <!-- GUIDE SEARCH -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Guide Search</label>
+            <div class="input-group">
+              <select id="guideFilterType" class="form-select" style="max-width:170px;">
+                <option value="code">Employee Code</option>
+                <option value="name">Employee Name</option>
+                <option value="function">Function/Area</option>
+              </select>
+              <input type="text" id="guide_search_input" class="form-control"
+                placeholder="Search guide..."
+                oninput="searchGuide(this.value)">
+            </div>
+            <input type="hidden" name="guide" id="guide">
+            <div id="guideResults" class="mt-2"></div>
+          </div>
+
+          <!-- DATES -->
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Actual Start Date</label>
+            <input type="date" name="actual_start_date" id="modal_start_date" class="form-control">
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Actual End Date</label>
+            <input type="date" name="actual_end_date" id="modal_end_date" class="form-control">
+          </div>
+        </div>
+
+        <div class="row action-btn-row mt-3">
+          <div class="col-md-4 mb-2">
+            <button type="button" class="btn btn-accept-big w-100" onclick="submitAccept()">✅ ACCEPT</button>
+          </div>
+          <div class="col-md-4 mb-2">
+            <button type="button" class="btn btn-return-big w-100" data-bs-toggle="modal" data-bs-target="#returnModal">🔄 RETURN</button>
+          </div>
+          <div class="col-md-4 mb-2">
+            <button type="button" class="btn btn-reject-big w-100" data-bs-toggle="modal" data-bs-target="#rejectModal">❌ REJECT</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% endif %}
+
+</div>
+
+<!-- ═══════════ COMPLETION LETTER MODAL ═══════════ -->
+<div class="modal fade" id="completionModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="color:#17a2b8;">🎓 Generate Completion Letter</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label fw-bold">Project Title</label>
+        <input type="text" id="projectTitleInput" class="form-control"
+          placeholder="Enter the student's project title...">
+        <p class="mt-2 mb-0" style="color:var(--text-muted); font-size:0.85rem;">
+          This will appear in the completion certificate as the project submitted by the intern.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-info" onclick="generateCompletionLetter()">Generate Letter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RETURN MODAL ═══════════ -->
+<div class="modal fade" id="returnModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="color:#ffc107;">🔄 Return Application</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label fw-bold">Which fields need correction?</label>
+        <div class="row" style="font-size:0.9rem;">
+          {% set field_options = [
+            ('name', 'Full Name'), ('phone', 'Phone Number'), ('email_id', 'Email ID'),
+            ('address', 'Address'), ('college', 'College'), ('course', 'Course'),
+            ('year', 'Year'), ('desired_function', 'Desired Function'),
+            ('desired_location', 'Desired Location'), ('emp_code', 'Guide Employee Code'),
+            ('preferred_start_date', 'Preferred Start Date'), ('preferred_end_date', 'Preferred End Date'),
+            ('aadhar', 'Aadhar Card'), ('photo', 'Passport Photo'),
+            ('college_letter', 'College Letter'), ('resume', 'Resume'),
+            ('proof', 'Proof of Completion'), ('eligibility_proof', 'Proof of Eligibility')
+          ] %}
+          {% for key, label in field_options %}
+    
+          <div class="col-md-4 mb-2">
+            <div class="form-check">
+              <input class="form-check-input return-field-checkbox" type="checkbox" value="{{ key }}" id="flag_{{ key }}">
+              <label class="form-check-label" for="flag_{{ key }}">{{ label }}</label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <hr style="border-color:#444;">
+        <label class="form-label">Remark explaining the issue</label>
+        <textarea id="returnRemarkText" class="form-control" rows="3"
+          placeholder="Explain what needs to be corrected..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning" onclick="submitReturn()">Confirm Return</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ REJECT MODAL ═══════════ -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="color:#dc3545;">❌ Reject Application — Reason</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Reason for rejecting the application</label>
+        <textarea id="rejectRemarkText" class="form-control" rows="4"
+          placeholder="Explain reason for rejection..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-danger" onclick="submitReject()">Confirm Reject</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const desiredFunction = {{ application.desired_function | tojson }};
+
+  function generateCompletionLetter() {
+    const projectTitle = document.getElementById('projectTitleInput').value.trim();
+    if (!projectTitle) {
+      alert('Please enter the project title.');
+      return;
+    }
+    window.location.href = `/admin/completion_letter/{{ application.id }}?project=${encodeURIComponent(projectTitle)}`;
+  }
+
+  function submitAccept() {
+    document.getElementById('actionField').value = 'accept';
+    document.getElementById('mainForm').submit();
+  }
+
+  function submitReturn() {
+    const remark = document.getElementById('returnRemarkText').value.trim();
+    if (!remark) { alert('Please enter a remark before returning.'); return; }
+    const checkboxes = document.querySelectorAll('.return-field-checkbox:checked');
+    if (checkboxes.length === 0) { alert('Please select at least one field that needs correction.'); return; }
+    const flaggedFields = Array.from(checkboxes).map(cb => cb.value).join(',');
+    document.getElementById('actionField').value = 'return';
+    document.getElementById('remarkField').value = remark;
+    const flaggedInput = document.createElement('input');
+    flaggedInput.type = 'hidden';
+    flaggedInput.name = 'flagged_fields';
+    flaggedInput.value = flaggedFields;
+    document.getElementById('mainForm').appendChild(flaggedInput);
+    document.getElementById('mainForm').submit();
+  }
+
+  function submitReject() {
+    const remark = document.getElementById('rejectRemarkText').value.trim();
+    if (!remark) { alert('Please enter a reason before rejecting.'); return; }
+    document.getElementById('actionField').value = 'reject';
+    document.getElementById('remarkField').value = remark;
+    document.getElementById('mainForm').submit();
+  }
+
+  // ── PLANT SEARCH ──
+  let plantTimer;
+  function searchPlant(q) {
+    clearTimeout(plantTimer);
+    const type = document.getElementById('plantFilterType').value;
+    const resultsDiv = document.getElementById('plantResults');
+    if (q.length < 2) { resultsDiv.innerHTML = ''; return; }
+    plantTimer = setTimeout(() => {
+      fetch(`/admin/plant_search?type=${type}&q=${encodeURIComponent(q)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.found) {
+            let html = '<div class="search-results-list">';
+            data.results.forEach(p => {
+              const statusColor = p.status.toLowerCase().includes('open') ? '#28a745' : '#dc3545';
+              html += `<div class="search-result-item" onclick="selectPlant('${p.name}', '${p.code}', '${p.type}', '${p.company}', '${p.status}')">
+                <strong>${p.name}</strong> (${p.code})<br>
+                <span style="font-size:0.8rem; color:#aaa;">${p.type}, ${p.company} — <span style="color:${statusColor}">● ${p.status}</span></span>
+              </div>`;
+            });
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+          } else {
+            resultsDiv.innerHTML = '<div class="alert alert-danger py-2 mb-0" style="font-size:0.85rem;">No plant found.</div>';
+            document.getElementById('location').value = '';
+          }
+        });
+    }, 300);
+  }
+
+  function selectPlant(name, code, type, company, status) {
+    const statusColor = status.toLowerCase().includes('open') ? '#28a745' : '#dc3545';
+    document.getElementById('plant_search_input').value = name;
+    document.getElementById('location').value = name;
+    document.getElementById('location').setAttribute('data-plant-code', code);
+    document.getElementById('plantResults').innerHTML = `
+      <div class="alert alert-success py-2 mb-0" style="font-size:0.85rem;">
+        <strong>${name}</strong> (${code})<br>
+        ${type}, ${company}<br>
+        <span style="color:${statusColor}">● ${status}</span>
+      </div>`;
+  }
+
+  // ── GUIDE SEARCH ──
+  let guideTimer;
+  function searchGuide(q) {
+    clearTimeout(guideTimer);
+    const type = document.getElementById('guideFilterType').value;
+    const resultsDiv = document.getElementById('guideResults');
+    const plantCode = document.getElementById('location').getAttribute('data-plant-code');
+    if (q.length < 2) { resultsDiv.innerHTML = ''; return; }
+    if (!plantCode) {
+      resultsDiv.innerHTML = '<div class="alert alert-warning py-2 mb-0" style="font-size:0.85rem;">Please select a Plant first before searching for a guide.</div>';
+      return;
+    }
+    guideTimer = setTimeout(() => {
+      fetch(`/admin/guide_search?type=${type}&q=${encodeURIComponent(q)}&plant_code=${encodeURIComponent(plantCode)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.found) {
+            let html = '<div class="search-results-list">';
+            data.results.forEach(g => {
+              html += `<div class="search-result-item" onclick="selectGuide('${g.code}', '${g.name}', '${g.designation}', '${g.department}', '${g.email}', '${g.phone}', '${g.location}')">
+                <strong>${g.name}</strong> (${g.code})<br>
+                <span style="font-size:0.8rem; color:#aaa;">${g.designation}, ${g.department} — 📍 ${g.location}</span>
+              </div>`;
+            });
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+          } else if (data.reason === 'location_mismatch') {
+               resultsDiv.innerHTML = `<div class="alert alert-danger py-2 mb-0" style="font-size:0.85rem;">
+                Guide is located at <strong>${data.guide_location}</strong>, doesn't match the selected plant.
+              </div>`;
+              document.getElementById('guide').value = '';
+            resultsDiv.innerHTML = '<div class="alert alert-danger py-2 mb-0" style="font-size:0.85rem;">No guide found.</div>';
+            document.getElementById('guide').value = '';
+          }
+        });
+    }, 300);
+  }
+
+  function selectGuide(code, name, designation, department, email, phone, location) {
+    document.getElementById('guide_search_input').value = name;
+    document.getElementById('guide').value = code;
+    document.getElementById('guideResults').innerHTML = `
+      <div class="alert alert-success py-2 mb-0" style="font-size:0.85rem;">
+        <strong>${name}</strong> (${code})<br>
+        ${designation}, ${department}<br>
+        ${email} | ${phone}<br>
+        📍 ${location}
+      </div>`;
+  }
+
+  document.getElementById('plantFilterType').addEventListener('change', () => {
+    document.getElementById('plant_search_input').value = '';
+    document.getElementById('plantResults').innerHTML = '';
+    document.getElementById('location').value = '';
+  });
+  document.getElementById('guideFilterType').addEventListener('change', () => {
+    document.getElementById('guide_search_input').value = '';
+    document.getElementById('guideResults').innerHTML = '';
+    document.getElementById('guide').value = '';
+  });
+</script>
+</body>
+</html>

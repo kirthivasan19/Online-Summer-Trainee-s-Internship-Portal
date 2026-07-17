@@ -1,0 +1,260 @@
+/* ── GLOBAL ────────────────────────────────── */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #1a1a1a;
+    color: #1a1a1a;
+}
+
+/* ── COLORS ────────────────────────────────── */
+:root {
+    --gold: #c9a84c;
+    --gold-light: #f0c84a;
+    --gold-dark: #a07830;
+    --dark: #1a1a1a;
+    --dark-card: #242424;
+    --dark-nav: #111111;
+    --dark-input: #2e2e2e;
+    --text-light: #f0f0f0;
+    --text-muted: #aaaaaa;
+    --success: #28a745;
+    --danger: #dc3545;
+    --warning: #ffc107;
+}
+
+/* ── NAVBAR ────────────────────────────────── */
+.navbar {
+    background-color: var(--dark-nav) !important;
+    border-bottom: 2px solid var(--gold);
+    padding: 12px 24px;
+}
+
+.navbar-brand {
+    color: var(--gold) !important;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.navbar .btn-light {
+    background-color: var(--gold);
+    color: #000;
+    border: none;
+    font-weight: 600;
+}
+
+.navbar .btn-light:hover {
+    background-color: var(--gold-light);
+}
+
+.navbar .text-white {
+    color: var(--text-muted) !important;
+}
+
+/* ── CARDS ────────────────────────────────── */
+.card {
+    background-color: var(--dark-card);
+    border: 1px solid var(--gold-dark);
+    border-radius: 12px;
+    color: var(--text-light);
+}
+
+.card-header {
+    background-color: var(--dark-nav) !important;
+    border-bottom: 1px solid var(--gold);
+    color: var(--gold) !important;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-radius: 12px 12px 0 0 !important;
+}
+
+/* ── FORM CONTROLS ─────────────────────────── */
+.form-control, .form-select {
+    background-color: var(--dark-input);
+    border: 1px solid #444;
+    color: var(--text-light);
+    border-radius: 8px;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--dark-input);
+    border-color: var(--gold);
+    color: var(--text-light);
+    box-shadow: 0 0 0 0.2rem rgba(201, 168, 76, 0.25);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* ── BUTTONS ───────────────────────────────── */
+.btn-primary {
+    background-color: var(--gold);
+    border-color: var(--gold);
+    color: #000;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: var(--gold-light);
+    border-color: var(--gold-light);
+    color: #000;
+}
+
+.btn-success {
+    background-color: #1e7e34;
+    border-color: #1e7e34;
+    font-weight: 600;
+}
+
+.btn-warning {
+    background-color: #e0a800;
+    border-color: #e0a800;
+    color: #000;
+    font-weight: 600;
+}
+
+.btn-danger {
+    background-color: #bd2130;
+    border-color: #bd2130;
+    font-weight: 600;
+}
+
+.btn-outline-success {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.btn-outline-success:hover {
+    background-color: var(--gold);
+    color: #000;
+}
+
+/* ── TABLES ────────────────────────────────── */
+.table {
+    color: var(--text-light);
+}
+
+.table-dark th {
+    background-color: var(--dark-nav);
+    color: var(--gold);
+    border-color: var(--gold-dark);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.table td {
+    border-color: #333;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #2a2a2a;
+    color: var(--gold-light);
+}
+
+/* ── BADGES ────────────────────────────────── */
+.badge {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+/* ── SECTION TITLES ────────────────────────── */
+.section-title {
+    color: var(--gold);
+    border-bottom: 2px solid var(--gold-dark);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* ── REQUIRED STAR ─────────────────────────── */
+.required {
+    color: #ff4444;
+}
+
+/* ── ALERTS ────────────────────────────────── */
+.alert {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* ── LOGIN PAGE ────────────────────────────── */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+}
+
+.login-card {
+    width: 420px;
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(201, 168, 76, 0.2);
+}
+
+.login-header {
+    background: linear-gradient(135deg, #111 0%, #222 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 30px;
+    text-align: center;
+}
+
+.login-header h3 {
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.login-header p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.login-body {
+    background-color: var(--dark-card);
+    padding: 30px;
+}
+
+/* ── STATUS CARDS ──────────────────────────── */
+.status-card {
+    border-left: 4px solid var(--gold);
+    background-color: #2a2a2a;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+/* ── SCROLLBAR ─────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gold-dark);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gold);
+}

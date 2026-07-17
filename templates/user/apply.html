@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Apply for Internship</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar navbar-dark">
+  <span class="navbar-brand">🏢 Internship Application Form</span>
+  <a href="/user/dashboard" class="btn btn-light btn-sm">← Back</a>
+</nav>
+<div class="container mt-4 mb-5">
+  <div class="card">
+    <div class="card-body p-4">
+      <form method="POST" enctype="multipart/form-data">
+
+        <h5 class="section-title">👤 Personal Details</h5>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Full Name <span class="required">*</span></label>
+            <input type="text" name="name" class="form-control"
+              value="{{ profile.name if profile else '' }}" required>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Phone Number <span class="required">*</span></label>
+            <input type="text" name="phone" class="form-control"
+              value="{{ profile.phone if profile else '' }}" required>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Email ID <span class="required">*</span></label>
+            <input type="email" name="email_id" class="form-control"
+              value="{{ profile.email_id if profile else '' }}" required>
+          </div>
+          <div class="col-md-8 mb-3">
+            <label class="form-label">Reference ID <span class="required">*</span></label>
+            <input type="text" name="reference_id" class="form-control"
+              value="{{ profile.reference_id if profile else '' }}" required>
+          </div>
+          <div class="col-md-12 mb-3">
+            <label class="form-label">Address <span class="required">*</span></label>
+            <textarea name="address" class="form-control" rows="3"
+              required>{{ profile.address if profile else '' }}</textarea>
+          </div>
+        </div>
+
+        <h5 class="section-title mt-3">🎓 Academic Details</h5>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">College <span class="required">*</span></label>
+            <input type="text" name="college" class="form-control"
+              value="{{ profile.college if profile else '' }}" required>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Course <span class="required">*</span></label>
+            <select name="course" class="form-select" required>
+              <option value="">Select Course</option>
+              {% for c in ['BTech','BA','BSc','Any Other'] %}
+                <option value="{{c}}"
+                  {% if profile and profile.course == c %}selected{% endif %}>{{c}}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Year <span class="required">*</span></label>
+            <select name="year" class="form-select" required>
+              <option value="">Select Year</option>
+              {% for y in ['1st Year','2nd Year','3rd Year','4th Year'] %}
+                <option value="{{y}}"
+                  {% if profile and profile.year == y %}selected{% endif %}>{{y}}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <h5 class="section-title mt-3">🏢 Internship Preferences</h5>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Desired Function <span class="required">*</span></label>
+            <select name="desired_function" class="form-select" required>
+              <option value="">Select Function</option>
+              {% for f in ['Information Systems (IS)','Operations','Finance','Lubes','HR','LPG','Retail Sales','Law','Quality Control','Inst. Bus','S&D','Gas'] %}
+                <option value="{{f}}"
+                  {% if profile and profile.desired_function == f %}selected{% endif %}>{{f}}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Desired Location <span class="required">*</span></label>
+            <input type="text" name="desired_location" class="form-control"
+              value="{{ profile.desired_location if profile else '' }}" required>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Start Date <span class="required">*</span></label>
+            <input type="date" name="start_date" id="start_date" class="form-control" required>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">End Date <span class="required">*</span></label>
+            <input type="date" name="end_date" id="end_date" class="form-control" required>
+          </div>
+         <div class="col-md-4 mb-3">
+            <label class="form-label">Guide Employee Code</label>
+            <input type="text" name="emp_code" id="emp_code" class="form-control"
+              value="{{ profile.emp_code if profile else '' }}"
+              maxlength="10" placeholder="Enter Employee Code"
+              oninput="this.value=this.value.replace(/[^0-9]/g,'').substring(0,10); lookupGuideStudent(this.value)">
+            <input type="hidden" name="guide_detail" id="guide_detail" value="{{ profile.guide_detail if profile else '' }}">
+            <div id="studentGuideResult" class="mt-2"></div>
+          </div>
+        </div>
+
+        <h5 class="section-title mt-3">📄 Document Uploads</h5>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Aadhar Card <span class="required">*</span></label>
+            <input type="file" name="aadhar" class="form-control"
+              accept=".pdf,.jpg,.jpeg,.png" onchange="checkFileSize(this, 2)">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Passport Size Photo <span class="required">*</span></label>
+            <input type="file" name="photo" class="form-control"
+              accept=".jpg,.jpeg,.png" onchange="checkFileSize(this, 1)">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">College Letter / Bonafide <span class="required">*</span></label>
+            <input type="file" name="college_letter" class="form-control"
+              accept=".pdf,.jpg,.jpeg,.png" onchange="checkFileSize(this, 2)">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Resume <span class="required">*</span></label>
+            <input type="file" name="resume" class="form-control" accept=".pdf" onchange="checkFileSize(this, 2)">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Proof of Completion</label>
+            <input type="file" name="proof" class="form-control"
+              accept=".pdf,.jpg,.jpeg,.png" onchange="checkFileSize(this, 2)">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 mt-3 fw-bold">
+          Submit Application →
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  const startInput = document.getElementById('start_date');
+  const endInput = document.getElementById('end_date');
+  const minDate = '2026-01-01';
+  const maxDate = '2029-12-31';
+  startInput.min = minDate;
+  startInput.max = maxDate;
+  function formatDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  startInput.addEventListener('change', function () {
+    const selected = new Date(this.value);
+    const endDate = new Date(selected);
+    endDate.setMonth(endDate.getMonth() + 3);
+    const minEnd = new Date(selected);
+    minEnd.setDate(minEnd.getDate() + 1);
+    const maxEnd = endDate > new Date(maxDate) ? new Date(maxDate) : endDate;
+    endInput.min = formatDate(minEnd);
+    endInput.max = formatDate(maxEnd);
+    endInput.value = formatDate(endDate);
+  });
+  function lookupGuideStudent(code) {
+    const resultDiv = document.getElementById('studentGuideResult');
+    const guideHidden = document.getElementById('guide_detail');
+
+    if (code.length < 4) {
+      resultDiv.innerHTML = '';
+      guideHidden.value = '';
+      return;
+    }
+
+    fetch(`/guide_lookup_student/${code}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.found) {
+          resultDiv.innerHTML = `
+            <div class="alert alert-success py-2 mb-0" style="font-size:0.85rem;">
+              <strong>${data.name}</strong> — ${data.designation}, ${data.department}
+            </div>`;
+          guideHidden.value = data.name;
+        } else {
+          resultDiv.innerHTML = `<div class="alert alert-danger py-2 mb-0" style="font-size:0.85rem;">No guide found with this code.</div>`;
+          guideHidden.value = '';
+        }
+      });
+  }
+</script>
+<script>
+  function checkFileSize(input, maxMB) {
+    if (input.files.length > 0) {
+      const sizeMB = input.files[0].size / (1024 * 1024);
+      if (sizeMB > maxMB) {
+        alert(`File too large! Maximum allowed size is ${maxMB}MB.`);
+        input.value = '';
+      }
+    }
+  }
+</script>
+</body>
+</html>

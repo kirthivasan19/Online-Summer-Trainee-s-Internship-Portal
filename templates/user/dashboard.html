@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar navbar-dark">
+  <span class="navbar-brand">🏢 Internship Portal</span>
+  <span style="color: var(--text-muted);">Welcome, {{ session['username'] }}</span>
+  <a href="/logout" class="btn btn-light btn-sm">Logout</a>
+</nav>
+<div class="container mt-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{cat}}">{{msg}}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if not application %}
+  <div class="card text-center p-5 mt-4">
+    <h4 style="color: var(--gold);">Welcome to the Internship Portal!</h4>
+    <p style="color: var(--text-muted);" class="mt-2">
+      You have not submitted any application yet.
+    </p>
+    <a href="/user/apply" class="btn btn-primary mt-3 px-5">Apply Now →</a>
+  </div>
+
+  {% else %}
+  <div class="card mt-3">
+    <div class="card-header">
+      <h5 class="mb-0">📋 My Application Status</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-8">
+          <div class="status-card mb-3">
+            <div class="row">
+              <div class="col-md-6">
+                <p><span style="color:var(--gold)">Name:</span> {{ application.name }}</p>
+                <p><span style="color:var(--gold)">Desired Function:</span> {{ application.desired_function }}</p>
+              </div>
+              <div class="col-md-6">
+                <p><span style="color:var(--gold)">Start Date:</span> {{ application.start_date.strftime('%d-%m-%Y') if application.start_date else '' }}</p>
+                <p><span style="color:var(--gold)">End Date:</span> {{ application.end_date.strftime('%d-%m-%Y') if application.end_date else '' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 text-center">
+          <p style="color:var(--gold); font-weight:600;">Application Status</p>
+          <span class="badge fs-5
+            {% if application.status == 'accepted' %}bg-success
+            {% elif application.status == 'rejected' %}bg-danger
+            {% elif application.status == 'returned' %}bg-warning text-dark
+            {% else %}bg-secondary{% endif %}">
+            {{ application.status | upper }}
+          </span>
+        </div>
+      </div>
+
+      {% if application.status == 'returned' %}
+      <div class="alert alert-warning mt-3">
+        <strong>📢 Remark from L&D:</strong> {{ application.return_remark }}
+      </div>
+      <a href="/user/apply" class="btn btn-warning">✏️ Edit & Resubmit</a>
+      {% endif %}
+
+      {% if application.status == 'accepted' %}
+      <hr style="border-color:#444;">
+      <h6 style="color:var(--gold);">✅ Internship Allotment Details</h6>
+      <div class="row mt-3">
+        <div class="col-md-6">
+          <p><span style="color:var(--gold)">Location:</span> {{ application.location_allotted }}</p>
+        </div>
+        <div class="col-md-6">
+          <p><span style="color:var(--gold)">Guide Employee Code:</span> {{ application.guide_allotted }}</p>
+        </div>
+        <div class="col-md-6">
+          <p><span style="color:var(--gold)">Confirmed Start Date:</span> {{ application.start_date.strftime('%d-%m-%Y') if application.start_date else '' }}</p>
+        </div>
+        <div class="col-md-6">
+          <p><span style="color:var(--gold)">Confirmed End Date:</span> {{ application.end_date.strftime('%d-%m-%Y') if application.end_date else '' }}</p>
+        </div>
+      </div>
+
+      {% if guide_info %}
+      <div class="status-card mt-2">
+        <p class="mb-1"><span style="color:var(--gold)">Guide Name:</span> {{ guide_info.emp_name }}</p>
+        <p class="mb-1"><span style="color:var(--gold)">Designation:</span> {{ guide_info.designation }}</p>
+        <p class="mb-1"><span style="color:var(--gold)">Department:</span> {{ guide_info.func_area }}</p>
+        <p class="mb-1"><span style="color:var(--gold)">Email:</span> {{ guide_info.email_id }}</p>
+        <p class="mb-1"><span style="color:var(--gold)">Phone:</span> {{ guide_info.mobile_no }}</p>
+        <p class="mb-0"><span style="color:var(--gold)">Guide Location:</span> {{ guide_info.loc_name }}</p>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      {% if application.status == 'rejected' %}
+      <div class="alert alert-danger mt-3">
+        <strong>❌ Rejection Reason:</strong> {{ application.return_remark }}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>
